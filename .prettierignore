@@ -5,3 +5,6 @@ test-results/
 .astro/
 src/data/portfolio.generated.json
 CHANGELOG.md
+
+# Keep Google's site ownership file exactly as issued.
+public/google0807827c7912021b.html
