@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.2](https://github.com/dev-zetta/dev-zetta.github.io/compare/v1.0.1...v1.0.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* publish OpenArcanum uploader policy pages ([#6](https://github.com/dev-zetta/dev-zetta.github.io/issues/6)) ([38726df](https://github.com/dev-zetta/dev-zetta.github.io/commit/38726df37e271c06d373011ded0ad3798861e145))
+* **tests:** allow the portfolio fork inventory to grow ([eff6b0a](https://github.com/dev-zetta/dev-zetta.github.io/commit/eff6b0afcf26702d7650284558e760a4adf94e4c))
+* **tests:** allow the portfolio fork inventory to grow ([08c7a47](https://github.com/dev-zetta/dev-zetta.github.io/commit/08c7a475a03af8e94420b04124a1ac68c769f2b1))
+
 ## [1.0.1](https://github.com/dev-zetta/dev-zetta.github.io/compare/v1.0.0...v1.0.1) (2026-08-29)
 
 
