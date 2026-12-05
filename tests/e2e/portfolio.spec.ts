@@ -3,8 +3,10 @@ import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const snapshot = JSON.parse(
-  await readFile("src/data/portfolio.generated.json", "utf8"),
+import { portfolioSnapshotSchema } from "../../src/lib/portfolio-schema";
+
+const snapshot = portfolioSnapshotSchema.parse(
+  JSON.parse(await readFile("src/data/portfolio.generated.json", "utf8")),
 );
 
 test("renders the complete portfolio and metadata", async ({ page }) => {
@@ -35,7 +37,11 @@ test("searches, filters, clears, and exposes an empty result", async ({
   const cards = page.locator("[data-project-grid] [data-project-card]:visible");
 
   await page.getByLabel("Relationship").selectOption("fork");
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(
+    snapshot.repositories.filter(
+      (repository) => repository.relationship === "fork",
+    ).length,
+  );
   await page.getByLabel("Search repositories").fill("sacd");
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toContainText("sacd_extract2");
