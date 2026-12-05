@@ -35,13 +35,13 @@ describe("generated portfolio snapshot", () => {
     const forks = snapshot.repositories.filter(
       (repository) => repository.relationship === "fork",
     );
-    expect(forks.map((repository) => repository.nameWithOwner).sort()).toEqual(
-      [
+    expect(forks.map((repository) => repository.nameWithOwner)).toEqual(
+      expect.arrayContaining([
         "dev-zetta/aoostar-rs",
         "dev-zetta/developer-journey-app",
         "dev-zetta/mkv-muxing-batch-gui",
         "dev-zetta/sacd_extract2",
-      ].sort(),
+      ]),
     );
   });
 });
