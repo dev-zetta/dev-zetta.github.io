@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 
 import { format as formatWithPrettier } from "prettier";
 
+import { collectCommitSearchCandidates } from "./github-commit-search";
+
 import {
   collectAttributedEvidence,
   collectForkDelta,
@@ -293,29 +295,6 @@ async function contributionGraphCandidates(
       }
     }
   }
-  return candidates;
-}
-
-async function commitSearchCandidates(
-  client: GitHubClient,
-): Promise<Set<string>> {
-  const candidates = new Set<string>();
-  let page = 1;
-  let total = 0;
-  do {
-    const response = await client.rest<any>("/search/commits", {
-      q: `author:${accountLogin}`,
-      per_page: 100,
-      page,
-    });
-    total = response.total_count;
-    if (total > 1_000)
-      throw new Error("GitHub commit search exceeded its 1,000-result cap");
-    for (const item of response.items)
-      candidates.add(item.repository.full_name);
-    if (response.items.length < 100 || page * 100 >= total) break;
-    page += 1;
-  } while (true);
   return candidates;
 }
 
@@ -619,7 +598,10 @@ export async function runSync() {
     client,
     profile.createdAt,
   );
-  const searchCandidates = await commitSearchCandidates(client);
+  const searchCandidates = await collectCommitSearchCandidates(
+    accountLogin,
+    (params) => client.rest("/search/commits", params),
+  );
   const standaloneNames = new Set([...graphCandidates, ...searchCandidates]);
   const standaloneAudits: AuditedRepository[] = [];
 
