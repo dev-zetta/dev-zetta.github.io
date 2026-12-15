@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3](https://github.com/dev-zetta/dev-zetta.github.io/compare/v1.0.2...v1.0.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **sync:** partition capped GitHub commit searches by date ([35ee671](https://github.com/dev-zetta/dev-zetta.github.io/commit/35ee671ff52597468f7baa370301520871082c63))
+
 ## [1.0.2](https://github.com/dev-zetta/dev-zetta.github.io/compare/v1.0.1...v1.0.2) (2026-12-05)
 
 
