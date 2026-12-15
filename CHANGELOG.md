@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.4](https://github.com/dev-zetta/dev-zetta.github.io/compare/v1.0.3...v1.0.4) (2026-12-15)
+
+
+### Bug Fixes
+
+* **data:** refresh GitHub contribution inventory ([2d30d73](https://github.com/dev-zetta/dev-zetta.github.io/commit/2d30d73656e4a8f3dd9f63b21652ec552d1e65d6))
+
 ## [1.0.3](https://github.com/dev-zetta/dev-zetta.github.io/compare/v1.0.2...v1.0.3) (2026-12-15)
 
 
