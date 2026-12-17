@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/dev-zetta/dev-zetta.github.io/compare/v1.0.4...v1.1.0) (2026-12-17)
+
+
+### Features
+
+* **ui:** redesign portfolio with editorial layout and refreshed showcase ([fd4348c](https://github.com/dev-zetta/dev-zetta.github.io/commit/fd4348ca1a8f2c40e91a0e94c115c29a4db8a231))
+
 ## [1.0.4](https://github.com/dev-zetta/dev-zetta.github.io/compare/v1.0.3...v1.0.4) (2026-12-15)
 
 
