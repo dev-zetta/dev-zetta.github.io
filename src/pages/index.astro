@@ -17,17 +17,16 @@ const featured = featuredProjects.map((project) => {
     );
   return { ...project, repository };
 });
+
+const ownedCount = snapshot.repositories.filter(
+  (repository) => repository.relationship === "owned",
+).length;
 const forkCount = snapshot.repositories.filter(
   (repository) => repository.relationship === "fork",
 ).length;
 const externalCount = snapshot.repositories.filter(
   (repository) => repository.relationship === "external",
 ).length;
-const languageCount = new Set(
-  snapshot.repositories
-    .map((repository) => repository.primaryLanguage)
-    .filter(Boolean),
-).size;
 const languages = [
   ...new Set(
     snapshot.repositories
@@ -35,21 +34,24 @@ const languages = [
       .filter(Boolean),
   ),
 ].sort((left, right) => String(left).localeCompare(String(right)));
+
 const updatedDate = new Intl.DateTimeFormat("en", {
   year: "numeric",
   month: "long",
   day: "numeric",
   timeZone: "UTC",
 }).format(new Date(snapshot.generatedAt));
+
 const pageDescription =
-  "Gabriel Max is a senior game and application engineer working across cross-platform software, firmware, media tooling, and local AI.";
+  "Gabriel Max is a senior game, graphics, and systems engineer with 16 years of experience across C++, rendering, desktop tools, and firmware.";
+
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: snapshot.profile.name,
   url: "https://dev-zetta.github.io/",
   image: snapshot.profile.avatarUrl,
-  jobTitle: "Senior game and application developer/engineer",
+  jobTitle: "Senior game and application engineer",
   address: {
     "@type": "PostalAddress",
     addressCountry: snapshot.profile.location,
@@ -59,7 +61,7 @@ const personJsonLd = {
 ---
 
 <BaseLayout
-  title="Gabriel Max · Game & Application Engineer"
+  title="Gabriel Max · Game & Systems Engineer"
   description={pageDescription}
   image={snapshot.profile.avatarUrl}
 >
@@ -70,101 +72,88 @@ const personJsonLd = {
   />
 
   <header class="site-header">
-    <a class="wordmark" href="#top" aria-label="Gabriel Max, back to top">
-      <span aria-hidden="true">GM</span>
-      <span>Gabriel Max</span>
-    </a>
-    <nav aria-label="Primary navigation">
-      <a href="#featured">Featured</a>
-      <a href="#projects">All work</a>
-      <a href="#about">About</a>
-    </nav>
-    <button
-      class="theme-toggle"
-      type="button"
-      data-theme-toggle
-      aria-label="Switch color theme"
-    >
-      <span class="theme-toggle__icon" aria-hidden="true">◐</span>
-      <span class="theme-toggle__text">Theme</span>
-    </button>
+    <div class="site-header__inner">
+      <a class="wordmark" href="#top">{snapshot.profile.name}</a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#featured">Selected</a>
+        <a href="#projects">Repositories</a>
+        <a href="#about">About</a>
+      </nav>
+
+      <button
+        class="theme-toggle"
+        type="button"
+        data-theme-toggle
+        aria-label="Switch color theme"
+      >
+        <span class="theme-toggle__icon" aria-hidden="true">◐</span>
+        <span class="theme-toggle__label" data-theme-label>Theme</span>
+      </button>
+    </div>
   </header>
 
   <main id="main-content">
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="hero__signal" aria-hidden="true">
-        <span></span><span></span><span></span>
-      </div>
-      <div class="hero__copy">
-        <p class="eyebrow">
-          <span class="status-dot"></span> Available for engineering work
+      <div class="hero__content">
+        <p class="hero__meta">
+          {snapshot.profile.location}
+          {snapshot.profile.hireable && " · Open to engineering roles"}
         </p>
-        <h1 id="hero-title">
-          Engineering reliable software<br /><span
-            >across unusual boundaries.</span
-          >
-        </h1>
+        <h1 id="hero-title">Senior game, graphics, and systems engineer.</h1>
         <p class="hero__lede">
-          Senior game and application developer with {
-            snapshot.profile.experienceYears
-          } years of experience—from renderers and game tooling to firmware, archival
-          media, and local AI.
+          {snapshot.profile.experienceYears} years building native C++ and cross-platform
+          software—from multiplayer game engines and Filament renderers to embedded
+          firmware, desktop applications, and archival media tooling.
         </p>
         <div class="hero__actions">
-          <a class="button button--primary" href="#featured"
-            >Explore selected work</a
-          >
+          <a class="button button--primary" href="#featured">Selected work</a>
           <a
             class="button button--secondary"
             href={snapshot.profile.profileUrl}
             rel="me noreferrer"
           >
-            GitHub profile <span aria-hidden="true">↗</span>
+            GitHub <span aria-hidden="true">↗</span>
           </a>
         </div>
-        <p class="hero__location">
-          Based in {snapshot.profile.location} · Open to work
-        </p>
       </div>
-      <div class="hero__portrait-wrap">
-        <div class="hero__portrait-frame">
-          <img
-            class="hero__portrait"
-            src={snapshot.profile.avatarUrl}
-            width="320"
-            height="320"
-            alt="Gabriel Max"
-            fetchpriority="high"
-            referrerpolicy="no-referrer"
-          />
-        </div>
-        <div class="hero__portrait-label">
-          <span>DEV-ZETTA</span>
-          <span>PRAGUE · CZ</span>
-        </div>
-      </div>
+
+      <img
+        class="hero__portrait"
+        src={snapshot.profile.avatarUrl}
+        width="144"
+        height="144"
+        alt="Gabriel Max"
+        fetchpriority="high"
+        referrerpolicy="no-referrer"
+      />
     </section>
 
-    <section class="metrics" aria-label="Verified portfolio metrics">
+    <dl class="metrics" aria-label="Verified portfolio metrics">
       <div>
-        <strong>{snapshot.repositories.length}</strong><span
-          >verified public repositories</span
-        >
+        <dt>Verified repositories</dt>
+        <dd>{snapshot.repositories.length}</dd>
       </div>
-      <div><strong>{forkCount}</strong><span>contributed forks</span></div>
-      <div><strong>{externalCount}</strong><span>external codebases</span></div>
-      <div><strong>{languageCount}</strong><span>primary languages</span></div>
-    </section>
+      <div>
+        <dt>Original projects</dt>
+        <dd>{ownedCount}</dd>
+      </div>
+      <div>
+        <dt>Contributed forks</dt>
+        <dd>{forkCount}</dd>
+      </div>
+      <div>
+        <dt>External codebases</dt>
+        <dd>{externalCount}</dd>
+      </div>
+    </dl>
 
     <section class="section" id="featured" aria-labelledby="featured-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Selected engineering</p>
-          <h2 id="featured-title">Work with depth and consequence</h2>
-        </div>
+      <div class="section-header">
+        <h2 id="featured-title">Selected work</h2>
         <p>
-          Six projects spanning desktop applications, low-level systems,
-          firmware, media preservation, game tooling, and GPU inference.
+          Six active and long-running repositories across game engines,
+          rendering, desktop tooling, embedded firmware, and media preservation.
         </p>
       </div>
       <div class="featured-grid">
@@ -181,30 +170,23 @@ const personJsonLd = {
       </div>
     </section>
 
-    <section
-      class="section section--projects"
-      id="projects"
-      aria-labelledby="projects-title"
-    >
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Complete public record</p>
-          <h2 id="projects-title">Verified contributions</h2>
-        </div>
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="section-header">
+        <h2 id="projects-title">Verified repositories</h2>
         <p>
-          Every entry is backed by a currently reachable public commit
-          attributed by GitHub. Untouched forks, private work, and this
-          self-referential site repository are excluded.
+          Every entry below is backed by reachable public commits attributed to
+          <code>dev-zetta</code> on GitHub. Untouched forks, private repositories,
+          and this site repo are excluded.
         </p>
       </div>
 
       <form class="filters" data-project-filters>
         <label class="search-field">
-          <span>Search repositories</span>
+          <span>Search</span>
           <input
             type="search"
             name="query"
-            placeholder="Search projects, languages, topics…"
+            placeholder="Filter by repository, language, or topic…"
             autocomplete="off"
           />
         </label>
@@ -231,127 +213,180 @@ const personJsonLd = {
             <option value="other">Other / data</option>
           </select>
         </label>
-        <button class="button button--quiet" type="reset">Clear filters</button>
+        <button class="button button--secondary" type="reset">Clear</button>
       </form>
 
-      <div class="results-summary" aria-live="polite">
+      <p class="results-summary" aria-live="polite">
         Showing <strong data-visible-count
           >{snapshot.repositories.length}</strong
         > of {snapshot.repositories.length} repositories
-      </div>
-      <div class="project-grid" data-project-grid>
+      </p>
+
+      <div class="repo-list" data-project-grid>
         {
           snapshot.repositories.map((repository) => (
             <ProjectCard repository={repository} />
           ))
         }
       </div>
+
       <p class="empty-state" data-empty-state hidden>
-        No repositories match those filters.
+        No repositories match the current filters.
       </p>
     </section>
 
     <section class="section about" id="about" aria-labelledby="about-title">
-      <div class="about__intro">
-        <p class="eyebrow">Engineering profile</p>
-        <h2 id="about-title">Built for the difficult middle</h2>
-        <p>
-          I work where high-level product needs meet low-level technical
-          constraints: legacy formats, device behavior, native code, GPU
-          pipelines, cross-platform packaging, and production safety.
+      <div class="about__main">
+        <h2 id="about-title">Focus &amp; background</h2>
+        <p class="about__intro">
+          Most of my work sits at the boundary between product requirements and
+          low-level constraints: native C++ engines, GPU rendering pipelines,
+          hardware interfaces, legacy binary formats, and cross-platform desktop
+          packaging.
         </p>
-      </div>
-      <div class="capability-grid">
-        <article>
-          <span>01</span><h3>Applications</h3><p>
-            Cross-platform desktop tools, Qt interfaces, packaging, release
-            engineering, and workflow reliability.
-          </p>
-        </article>
-        <article>
-          <span>02</span><h3>Systems</h3><p>
-            C, C++, Rust, firmware, device integration, binary formats, and
-            hardware-aware debugging.
-          </p>
-        </article>
-        <article>
-          <span>03</span><h3>Games & media</h3><p>
-            Rendering, legacy compatibility, asset pipelines, extraction,
-            preservation, and modding tools.
-          </p>
-        </article>
-        <article>
-          <span>04</span><h3>Local AI</h3><p>
-            GPU-specific builds, inference stacks, model workflows, and
-            practical deployment on local hardware.
-          </p>
-        </article>
-      </div>
-    </section>
 
-    <section class="methodology" aria-labelledby="methodology-title">
-      <div>
-        <p class="eyebrow">Evidence, not profile decoration</p>
-        <h2 id="methodology-title">How inclusion works</h2>
+        <dl class="focus-list">
+          <div>
+            <dt>Game engines &amp; rendering</dt>
+            <dd>
+              Multiplayer networking, OpenMW/C++ systems, Google Filament
+              (Vulkan/OpenGL), profiling, and game reimplementations.
+            </dd>
+          </div>
+          <div>
+            <dt>Systems &amp; embedded</dt>
+            <dd>
+              C, C++, Rust, RP2040/RP2350 TinyUSB firmware, RK3326 Linux
+              handheld images, and device protocol tooling.
+            </dd>
+          </div>
+          <div>
+            <dt>Desktop &amp; archival media</dt>
+            <dd>
+              Cross-platform Python/Qt, Electron, and Tauri applications, SACD
+              and MKV processing, and release engineering.
+            </dd>
+          </div>
+          <div>
+            <dt>Local AI &amp; performance</dt>
+            <dd>
+              GPU-targeted llama.cpp builds, microprofilers, and predictable
+              runtime performance on constrained hardware.
+            </dd>
+          </div>
+        </dl>
       </div>
-      <details>
-        <summary>Read the contribution methodology</summary>
-        <div class="methodology__body">
-          <p>
-            Standalone projects are verified against current default or GitHub
-            Pages branch history. Forks are compared branch-by-branch with
-            upstream, and only unique commits resolving to <code>dev-zetta</code
-            > as primary or co-author qualify.
-          </p>
-          <p>
-            Commit OIDs are deduplicated within each repository. Counts are not
-            summed across repositories because the same commit can exist in
-            multiple repository networks.
-          </p>
-          <a
-            href="https://github.com/dev-zetta/dev-zetta.github.io/blob/main/docs/METHODOLOGY.md"
-            >Full methodology on GitHub <span aria-hidden="true">↗</span></a
-          >
-        </div>
-      </details>
+
+      <aside class="methodology" aria-labelledby="methodology-title">
+        <h3 id="methodology-title">Commit verification</h3>
+        <p>
+          This portfolio is generated from a versioned, Zod-validated snapshot
+          synced against the GitHub API rather than hand-edited claims.
+        </p>
+        <details>
+          <summary>How repositories are included</summary>
+          <div class="methodology__body">
+            <p>
+              Standalone repositories are audited across default and GitHub
+              Pages branches. Forks are compared branch-by-branch against
+              upstream so only unique commits authored or co-authored by
+              <code>dev-zetta</code> qualify.
+            </p>
+            <p>
+              Commit OIDs are deduplicated per repository and intentionally not
+              summed across repositories.
+            </p>
+            <a
+              href="https://github.com/dev-zetta/dev-zetta.github.io/blob/main/docs/METHODOLOGY.md"
+              rel="noreferrer"
+            >
+              Read full methodology <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </details>
+      </aside>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div>
-      <strong>{snapshot.profile.name}</strong>
-      <span>Senior game & application developer/engineer</span>
-    </div>
-    <div class="site-footer__meta">
-      <span>Portfolio v{packageJson.version}</span>
-      <span>Data updated {updatedDate}</span>
-      <a href={snapshot.profile.profileUrl} rel="me noreferrer">GitHub</a>
+    <div class="site-footer__inner">
+      <p class="site-footer__identity">
+        <strong>{snapshot.profile.name}</strong> · Senior game &amp; systems engineer
+      </p>
+      <p class="site-footer__meta">
+        <span>v{packageJson.version}</span>
+        <span>Updated {updatedDate}</span>
+        <a href={snapshot.profile.profileUrl} rel="me noreferrer">GitHub</a>
+      </p>
     </div>
   </footer>
 
   <script>
+    const colorSchemeMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="color-scheme"]',
+    );
     const themeButton = document.querySelector<HTMLButtonElement>(
       "[data-theme-toggle]",
     );
-    const updateThemeButton = () => {
-      if (!themeButton) return;
-      const current = document.documentElement.dataset.theme ?? "dark";
-      const next = current === "dark" ? "light" : "dark";
-      themeButton.setAttribute("aria-label", `Switch to ${next} theme`);
-      themeButton.setAttribute("aria-pressed", String(current === "dark"));
-    };
-    themeButton?.addEventListener("click", () => {
-      const next =
-        document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
+    const themeLabel =
+      document.querySelector<HTMLElement>("[data-theme-label]");
+    const darkMedia = matchMedia("(prefers-color-scheme: dark)");
+
+    const getStoredScheme = (): "light" | "dark" | null => {
       try {
-        localStorage.setItem("portfolio-theme", next);
+        const value = localStorage.getItem("color-scheme");
+        return value === "light" || value === "dark" ? value : null;
       } catch {
-        // The selected theme still applies for this page when storage is unavailable.
+        return null;
       }
-      updateThemeButton();
+    };
+
+    const getRenderedScheme = (): "light" | "dark" => {
+      const content = colorSchemeMeta?.getAttribute("content");
+      if (content === "light" || content === "dark") return content;
+      return darkMedia.matches ? "dark" : "light";
+    };
+
+    const syncThemeUi = () => {
+      const rendered = getRenderedScheme();
+      const next = rendered === "dark" ? "light" : "dark";
+      if (themeButton) {
+        themeButton.setAttribute("aria-label", `Switch to ${next} theme`);
+        themeButton.setAttribute("aria-pressed", String(rendered === "dark"));
+      }
+      if (themeLabel) {
+        themeLabel.textContent = rendered === "dark" ? "Light" : "Dark";
+      }
+    };
+
+    const applyScheme = (scheme: "light" | "dark" | null) => {
+      colorSchemeMeta?.setAttribute("content", scheme ?? "light dark");
+      syncThemeUi();
+    };
+
+    themeButton?.addEventListener("click", () => {
+      const systemScheme = darkMedia.matches ? "dark" : "light";
+      const target = getRenderedScheme() === "dark" ? "light" : "dark";
+      const nextStored = target === systemScheme ? null : target;
+      try {
+        if (nextStored) {
+          localStorage.setItem("color-scheme", nextStored);
+        } else {
+          localStorage.removeItem("color-scheme");
+        }
+      } catch {
+        // Apply for this session even if storage is unavailable.
+      }
+      applyScheme(nextStored);
     });
-    updateThemeButton();
+
+    darkMedia.addEventListener("change", syncThemeUi);
+    window.addEventListener("storage", (event) => {
+      if (event.key === "color-scheme") {
+        applyScheme(getStoredScheme());
+      }
+    });
+    syncThemeUi();
 
     const filterForm = document.querySelector<HTMLFormElement>(
       "[data-project-filters]",

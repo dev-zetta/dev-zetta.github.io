@@ -17,7 +17,7 @@ test("renders the complete portfolio and metadata", async ({ page }) => {
     "https://dev-zetta.github.io/",
   );
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Engineering reliable software",
+    "Senior game, graphics, and systems engineer.",
   );
   await expect(page.locator(".featured-grid [data-project-card]")).toHaveCount(
     6,
@@ -25,9 +25,7 @@ test("renders the complete portfolio and metadata", async ({ page }) => {
   await expect(
     page.locator("[data-project-grid] [data-project-card]"),
   ).toHaveCount(snapshot.repositories.length);
-  await expect(page.locator("footer")).toContainText(
-    /Portfolio v\d+\.\d+\.\d+/,
-  );
+  await expect(page.locator("footer")).toContainText(/v\d+\.\d+\.\d+/);
 });
 
 test("searches, filters, clears, and exposes an empty result", async ({
@@ -42,40 +40,41 @@ test("searches, filters, clears, and exposes an empty result", async ({
       (repository) => repository.relationship === "fork",
     ).length,
   );
-  await page.getByLabel("Search repositories").fill("sacd");
+  await page.getByLabel("Search").fill("sacd");
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toContainText("sacd_extract2");
 
-  await page
-    .getByLabel("Search repositories")
-    .fill("no-project-can-match-this");
+  await page.getByLabel("Search").fill("no-project-can-match-this");
   await expect(cards).toHaveCount(0);
   await expect(page.locator("[data-empty-state]")).toBeVisible();
 
-  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
   await expect(cards).toHaveCount(snapshot.repositories.length);
 });
 
 test("persists the selected color theme", async ({ page }) => {
   await page.goto("/");
-  const before = await page.locator("html").getAttribute("data-theme");
+  const meta = page.locator('meta[name="color-scheme"]');
   const toggle = page.getByRole("button", { name: /Switch to .* theme/ });
+  const beforeLabel = await toggle.getAttribute("aria-label");
+
   await toggle.focus();
   await page.keyboard.press("Enter");
-  const after = await page.locator("html").getAttribute("data-theme");
-  expect(after).not.toBe(before);
+  const afterContent = await meta.getAttribute("content");
+  expect(["light", "dark"]).toContain(afterContent);
+  expect(await toggle.getAttribute("aria-label")).not.toBe(beforeLabel);
+
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-theme",
-    String(after),
-  );
+  await expect(meta).toHaveAttribute("content", String(afterContent));
 });
 
 test("has no serious automated accessibility violations", async ({ page }) => {
   await page.goto("/");
   for (const theme of ["light", "dark"] as const) {
     await page.evaluate((value) => {
-      document.documentElement.dataset.theme = value;
+      document
+        .querySelector('meta[name="color-scheme"]')
+        ?.setAttribute("content", value);
     }, theme);
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter((violation) =>
@@ -101,7 +100,7 @@ test("respects reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const duration = await page
-    .locator(".project-card")
+    .locator(".featured-card")
     .first()
     .evaluate((element) => getComputedStyle(element).transitionDuration);
   expect(Number.parseFloat(duration)).toBeLessThanOrEqual(0.001);

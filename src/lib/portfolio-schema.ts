@@ -107,7 +107,7 @@ export const portfolioSnapshotSchema = z
         });
       }
 
-      const sortedCommits = [...repository.contribution.commits].sort(
+      const sortedCommits = repository.contribution.commits.toSorted(
         (left, right) =>
           right.date.localeCompare(left.date) ||
           left.oid.localeCompare(right.oid),
@@ -179,7 +179,7 @@ export const portfolioSnapshotSchema = z
       }
     }
 
-    const expectedOrder = [...snapshot.repositories].sort(
+    const expectedOrder = snapshot.repositories.toSorted(
       (left, right) =>
         right.contribution.latest.date.localeCompare(
           left.contribution.latest.date,
